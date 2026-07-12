@@ -11,6 +11,8 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+
+import choreo.Choreo;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -32,10 +34,17 @@ import frc.robot.subsystems.shoot.ShooterSubsystem;
 import frc.robot.subsystems.vision.LimelightSubsystem;
 import frc.robot.subsystems.vision.VisionConstants;
 
+import choreo.auto.AutoChooser;
+import choreo.auto.AutoFactory;
+
 @SuppressWarnings("unused")
 public class RobotContainer {
 
   private final CommandXboxController controller = new CommandXboxController(0);
+
+  private final AutoFactory autoFactory;
+  private final AutoChooser autoChooser = new AutoChooser();
+  private final AutoRoutines autoRoutines;
 
   // Drivetrain
   private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
@@ -74,7 +83,7 @@ public class RobotContainer {
   private final SlewRateLimiter autoAimSlew =
       new SlewRateLimiter(VisionConstants.AUTO_AIM_SLEW_RATE);
 
-  private final SendableChooser<Command> autoChooser;
+  //private final SendableChooser<Command> autoChooser;
 
   // Command factories -- each call returns a new instance.
   // All alignment currently uses the shooter camera.
@@ -127,7 +136,25 @@ public class RobotContainer {
     limelightIntake.setSpinRateSupplier(() -> drivetrain.getState().Speeds.omegaRadiansPerSecond);
     autoAimPID.enableContinuousInput(-Math.PI, Math.PI);
 
-    // PathPlanner named commands - vision alignment
+    autoFactory = drivetrain.createAutoFactory();
+    autoRoutines = new AutoRoutines(autoFactory, drivetrain);
+    SmartDashboard.putData("AutoChooser", autoChooser);
+
+    // =====================================================================
+    // Choreo Autons
+    // =====================================================================
+
+    autoChooser.addRoutine("Test", autoRoutines::Test);
+
+
+
+
+
+    // =====================================================================
+    // Pathplanner Autons
+    // =====================================================================
+    
+    /*// PathPlanner named commands - vision alignment
     NamedCommands.registerCommand("Align Hub", createAutoHubAlign());
     NamedCommands.registerCommand("Align Outpost", createAutoOutpostAlign());
     NamedCommands.registerCommand("Align Tower", createAutoTowerAlign());
@@ -161,7 +188,7 @@ public class RobotContainer {
     // NamedCommands.registerCommand("Start Intake",
     // IntakeCommands.startingIntakeSequence(intakeSubsystem));
     // NamedCommands.registerCommand("End Intake",
-    // IntakeCommands.endingIntakeSequence(intakeSubsystem));
+    // IntakeCommands.endingIntakeSequence(intakeSubsystem));*/
 
     // LEDs react to subsystem states automatically, no commands needed
     ledSubsystem =
@@ -170,8 +197,10 @@ public class RobotContainer {
             () -> autoAimEnabled,
             () -> intakeSubsystem.getState() == IntakeSubsystems.IntakeState.INTAKING);
 
-    autoChooser = AutoBuilder.buildAutoChooser("SimplePath Auton");
-    SmartDashboard.putData("Auton Mode", autoChooser);
+    /*autoChooser = AutoBuilder.buildAutoChooser("SimplePath Auton");
+    SmartDashboard.putData("Auton Mode", autoChooser);*/
+
+    
 
     configureBindings();
   }
@@ -316,6 +345,6 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return autoChooser.getSelected();
+    return autoChooser.selectedCommand();
   }
 }
