@@ -13,7 +13,13 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+
+import choreo.Choreo.TrajectoryLogger;
+import choreo.auto.AutoFactory;
+import choreo.trajectory.SwerveSample;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N1;
@@ -24,6 +30,7 @@ import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 import java.util.function.Supplier;
@@ -65,6 +72,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
       new SwerveRequest.SysIdSwerveSteerGains();
   private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization =
       new SwerveRequest.SysIdSwerveRotation();
+  /* Swerve request to apply during field-centric path following */
+ private final SwerveRequest.ApplyFieldSpeeds PathApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds();
+    private final PIDController PathXController = new PIDController(10, 0, 0);
+    private final PIDController PathYController = new PIDController(10, 0, 0);
+    private final PIDController PathThetaController = new PIDController(7, 0, 0);
 
   /* SysId routine for characterizing translation. This is used to find PID gains for the drive motors. */
   private final SysIdRoutine m_sysIdRoutineTranslation =
@@ -135,7 +147,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
     configurePidgeonPose();
     configureDriveMotors();
-    configureAutoBuilder();
+    //configureAutoBuilder();
+
   }
 
   /**
@@ -159,7 +172,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
     configurePidgeonPose();
     configureDriveMotors();
-    configureAutoBuilder();
+    //configureAutoBuilder();
   }
 
   /**
@@ -194,8 +207,49 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
     configurePidgeonPose();
     configureDriveMotors();
-    configureAutoBuilder();
+    //configureAutoBuilder();
   }
+
+   public AutoFactory createAutoFactory() {
+        return createAutoFactory((sample, isStart) -> {});
+   }
+
+    public AutoFactory createAutoFactory(TrajectoryLogger<SwerveSample> trajLogger) {
+        return new AutoFactory(
+            () -> getState().Pose,
+            this::resetPose,
+            this::followTrajectory,
+            true,
+            this,
+            trajLogger
+        );
+    }
+
+
+
+
+   public void followTrajectory(SwerveSample sample) {
+        PathThetaController.enableContinuousInput(-Math.PI, Math.PI);
+
+        var pose = getState().Pose;
+
+        var targetSpeeds = sample.getChassisSpeeds();
+        targetSpeeds.vxMetersPerSecond += PathXController.calculate(
+            pose.getX(), sample.x
+        );
+        targetSpeeds.vyMetersPerSecond += PathYController.calculate(
+            pose.getY(), sample.y
+        );
+        targetSpeeds.omegaRadiansPerSecond += PathThetaController.calculate(
+            pose.getRotation().getRadians(), sample.heading
+        );
+
+        setControl(
+            PathApplyFieldSpeeds.withSpeeds(targetSpeeds)
+                .withWheelForceFeedforwardsX(sample.moduleForcesX())
+                .withWheelForceFeedforwardsY(sample.moduleForcesY())
+        );
+    }
 
   private void configurePidgeonPose() {
     // Skip in sim, the physical mount offset doesn't apply
@@ -219,7 +273,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
   }
 
-  private void configureAutoBuilder() {
+  /*private void configureAutoBuilder() {
     try {
       var config = RobotConfig.fromGUISettings();
       AutoBuilder.configure(
@@ -247,7 +301,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
       DriverStation.reportError(
           "Failed to load PathPlanner config and configure AutoBuilder", ex.getStackTrace());
     }
-  }
+  }*/
 
   /**
    * Returns a command that applies the specified control request to this swerve drivetrain.
