@@ -39,7 +39,7 @@ public class AutoRoutines {
         AutoRoutine routine = autoFactory.newRoutine("Test");
 
         AutoTrajectory Ctr_To_Shoot = routine.trajectory("Ctr_To_Shoot",0);
-        AutoTrajectory Shoot_To_Depot = routine.trajectory("Shoot_To_Depot",0);
+        AutoTrajectory Ctr_To_Depot = routine.trajectory("Ctr_To_Depot",0);
         AutoTrajectory Intake_Depot = routine.trajectory("Intake_Depot",0);
         AutoTrajectory Depot_To_Shoot = routine.trajectory("Depot_To_Shoot", 0);
                
@@ -47,7 +47,7 @@ public class AutoRoutines {
             Commands.sequence(
                 Ctr_To_Shoot.resetOdometry(),
                 Ctr_To_Shoot.cmd(),
-                Shoot_To_Depot.cmd(),
+                Ctr_To_Depot.cmd(),
                 Intake_Depot.cmd(),
                 Depot_To_Shoot.cmd()
                 
