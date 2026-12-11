@@ -137,7 +137,7 @@ public class RobotContainer {
     autoAimPID.enableContinuousInput(-Math.PI, Math.PI);
 
     autoFactory = drivetrain.createAutoFactory();
-    autoRoutines = new AutoRoutines(autoFactory, drivetrain);
+    autoRoutines = new AutoRoutines(autoFactory, drivetrain, shooterSubsystem, null, null); 
     SmartDashboard.putData("AutoChooser", autoChooser);
 
     // =====================================================================
@@ -154,13 +154,13 @@ public class RobotContainer {
     // Pathplanner Autons
     // =====================================================================
     
-    /*// PathPlanner named commands - vision alignment
+    // PathPlanner named commands - vision alignment
     NamedCommands.registerCommand("Align Hub", createAutoHubAlign());
     NamedCommands.registerCommand("Align Outpost", createAutoOutpostAlign());
     NamedCommands.registerCommand("Align Tower", createAutoTowerAlign());
     NamedCommands.registerCommand("Align Trench", createAutoTrenchAlign());
 
-    // =====Shooter Name Commands=====
+     //=====Shooter Name Commands=====
     NamedCommands.registerCommand("Rev Flywheel", ShooterCommands.revUpFlywheel(shooterSubsystem));
     NamedCommands.registerCommand("Shoot", ShooterCommands.quickShoot(shooterSubsystem));
     NamedCommands.registerCommand("Idle Shooter", ShooterCommands.idle(shooterSubsystem));

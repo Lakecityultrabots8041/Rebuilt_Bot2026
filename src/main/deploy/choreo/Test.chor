@@ -4,7 +4,22 @@
  "type":"Swerve",
  "variables":{
   "expressions":{},
-  "poses":{}
+  "poses":{
+   "Shoot Pose":{
+    "x":{
+     "exp":"2.6136441230773926 m",
+     "val":2.6136441230773926
+    },
+    "y":{
+     "exp":"4.023631572723389 m",
+     "val":4.023631572723389
+    },
+    "heading":{
+     "exp":"0 deg",
+     "val":0.0
+    }
+   }
+  }
  },
  "config":{
   "frontLeft":{
